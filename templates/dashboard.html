@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Placement Review Analyzer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+background:#eef2f7;
+margin:0;
+}
+
+header{
+background:#1f2c3d;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+.container{
+width:85%;
+margin:auto;
+margin-top:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:8px;
+margin-bottom:20px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+select, textarea{
+width:100%;
+padding:10px;
+margin-top:8px;
+margin-bottom:15px;
+}
+
+button{
+padding:10px 20px;
+font-size:16px;
+cursor:pointer;
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+canvas{
+max-width:350px;
+margin:auto;
+display:block;
+}
+
+.result{
+font-size:18px;
+font-weight:bold;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Placement Review Satisfaction Analyzer</h1>
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h2>Placement Information</h2>
+
+<label>Company</label>
+<select id="company">
+<option>Google</option>
+<option>Amazon</option>
+<option>Microsoft</option>
+<option>TCS</option>
+<option>Infosys</option>
+</select>
+
+<label>Role</label>
+<select id="role">
+<option>Software Engineer</option>
+<option>Data Analyst</option>
+<option>ML Engineer</option>
+<option>Backend Developer</option>
+</select>
+
+<label>Location</label>
+<select id="location">
+<option>Hyderabad</option>
+<option>Bangalore</option>
+<option>Chennai</option>
+<option>Pune</option>
+<option>Remote</option>
+</select>
+
+<label>Interview Difficulty</label>
+<select id="interview">
+<option>Easy</option>
+<option>Medium</option>
+<option>Very Difficult</option>
+</select>
+
+<label>Learning Opportunities</label>
+<select id="learning">
+<option>Excellent</option>
+<option>Average</option>
+<option>Poor</option>
+</select>
+
+<label>Work Culture</label>
+<select id="culture">
+<option>Excellent</option>
+<option>Average</option>
+<option>Toxic</option>
+</select>
+
+<label>Placement Review</label>
+<textarea id="review" rows="5"></textarea>
+
+<button onclick="analyze()">Analyze Review</button>
+
+<div class="result" id="result"></div>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<h3>Sentiment Distribution</h3>
+<canvas id="sentimentChart"></canvas>
+
+</div>
+
+<div class="card">
+
+<h3>Placement Factors Impact</h3>
+<canvas id="factorChart"></canvas>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function analyze(){
+
+fetch("/predict",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+review:document.getElementById("review").value,
+company:document.getElementById("company").value,
+role:document.getElementById("role").value,
+location:document.getElementById("location").value,
+interview:document.getElementById("interview").value,
+learning:document.getElementById("learning").value,
+culture:document.getElementById("culture").value
+
+})
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+document.getElementById("result").innerText =
+"Prediction: "+data.prediction+" | Satisfaction Score: "+data.score+"%";
+
+
+sentimentChart.data.datasets[0].data = [
+data.positive,
+data.negative,
+data.neutral
+];
+
+sentimentChart.update();
+
+
+factorChart.data.datasets[0].data = [
+data.factors.Learning,
+data.factors.Salary,
+data.factors.Culture,
+data.factors.Interview
+];
+
+factorChart.update();
+
+})
+
+}
+
+const sentimentChart = new Chart(
+
+document.getElementById("sentimentChart"),
+
+{
+
+type:"pie",
+
+data:{
+labels:["Positive","Negative","Neutral"],
+datasets:[{data:[0,0,0]}]
+}
+
+}
+
+);
+
+const factorChart = new Chart(
+
+document.getElementById("factorChart"),
+
+{
+
+type:"bar",
+
+data:{
+labels:["Learning","Salary","Culture","Interview"],
+datasets:[{
+label:"Impact Score",
+data:[0,0,0,0]
+}]
+}
+
+}
+
+);
+
+</script>
+
+</body>
+</html>
+
+
+
